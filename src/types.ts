@@ -27,6 +27,7 @@ export interface SqlExecuteResult {
 /** Cell 信息(懒创建,状态为 idle/active/unavailable)。 */
 export interface CellInfo {
   id: string;
+  name: string;
   tenant_id: string;
   state: string;
   created_at: number;

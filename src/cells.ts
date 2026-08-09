@@ -206,11 +206,24 @@ export class Cell {
   constructor(
     private http: Http,
     readonly id: string,
+    readonly name?: string,
   ) {
     this.sql = new Sql(http, id);
     this.kv = new Kv(http, id);
     this.backups = new Backups(http, id);
     this.replication = new Replication(http, id);
+  }
+
+  /** 重命名(租户内唯一,冲突抛 CellNameConflictError,保留 id)。 */
+  async rename(name: string): Promise<CellInfo> {
+    const r = await this.http.request<CellInfo>("PATCH", `/v1/databases/${this.id}`, { name });
+    return r;
+  }
+
+  /** 重置:保留 id/name,generation+1,清空 SQL/KV 数据(破坏性)。 */
+  async reset(): Promise<CellInfo> {
+    const r = await this.http.request<CellInfo>("POST", `/v1/databases/${this.id}/reset`);
+    return r;
   }
 
   async info(): Promise<CellInfo> {
@@ -232,20 +245,39 @@ export class Cell {
 export class Cells {
   constructor(private http: Http) {}
 
+  /** 严格创建:name 已存在抛 CellAlreadyExistsError(409)。不传 name 生成默认 cell-<id>。 */
   async create(input?: CreateCellInput): Promise<Cell> {
-    const r = await this.http.request<{ id: string }>(
+    const r = await this.http.request<{ id: string; name: string }>(
       "POST",
       "/v1/databases",
-      {},
+      input?.name ? { name: input.name } : {},
       { idempotencyKey: input?.name ? `cell:${input.name}` : undefined },
     );
-    return new Cell(this.http, r.id);
+    return new Cell(this.http, r.id, r.name);
+  }
+
+  /** 幂等 ensure:不存在则创建,存在则复用;应用启动推荐用这个。 */
+  async ensure(name: string): Promise<Cell> {
+    const r = await this.http.request<{ cell: CellInfo; created: boolean }>(
+      "PUT",
+      `/v1/databases/by-name/${encodeURIComponent(name)}`,
+    );
+    return new Cell(this.http, r.cell.id, r.cell.name);
+  }
+
+  /** 按名查找;不存在抛 CellNotFoundError(404)。 */
+  async getByName(name: string): Promise<Cell> {
+    const r = await this.http.request<CellInfo>(
+      "GET",
+      `/v1/databases/by-name/${encodeURIComponent(name)}`,
+    );
+    return new Cell(this.http, r.id, r.name);
   }
 
   async get(id: string): Promise<Cell> {
     const cell = new Cell(this.http, id);
-    await cell.info();
-    return cell;
+    const info = await cell.info();
+    return new Cell(this.http, info.id, info.name);
   }
 
   async list(limit = 100, cursor?: string): Promise<Page<CellInfo>> {

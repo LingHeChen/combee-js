@@ -30,6 +30,30 @@ export class CellNotFoundError extends CombeeError {
     super("database_not_found", message, 404, requestId);
   }
 }
+
+export class CellAlreadyExistsError extends CombeeError {
+  constructor(message: string, requestId?: string) {
+    super("cell_already_exists", message, 409, requestId);
+  }
+}
+
+export class InvalidCellNameError extends CombeeError {
+  constructor(message: string, requestId?: string) {
+    super("invalid_cell_name", message, 400, requestId);
+  }
+}
+
+export class CellNameConflictError extends CombeeError {
+  constructor(message: string, requestId?: string) {
+    super("cell_name_conflict", message, 409, requestId);
+  }
+}
+
+export class CellResetFailedError extends CombeeError {
+  constructor(message: string, requestId?: string) {
+    super("cell_reset_failed", message, 500, requestId);
+  }
+}
 export class ApiKeyNotFoundError extends CombeeError {
   constructor(message: string, requestId?: string) {
     super("api_key_not_found", message, 404, requestId);
