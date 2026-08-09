@@ -1,6 +1,6 @@
 {
-  "name": "@combee/sdk",
-  "version": "0.1.0-alpha.1",
+  "name": "combee-js",
+  "version": "0.1.0-alpha.2",
   "description": "Combee SDK — One app, one Cell. SQL + KV included.",
   "type": "module",
   "main": "./dist/index.js",
@@ -11,7 +11,9 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "engines": {
     "node": ">=18"
   },

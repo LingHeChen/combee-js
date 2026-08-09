@@ -1,9 +1,9 @@
-# @combee/sdk — TypeScript SDK
+# combee-js — TypeScript SDK
 
 Combee 的 TypeScript/JavaScript 客户端(Node ≥ 18,零运行时依赖,原生 fetch)。
 
 ```ts
-import { Combee } from "@combee/sdk";
+import { Combee } from "combee-js";
 
 const combee = new Combee({ baseUrl: "https://api.combee.example", apiKey: "cmb_sk_..." });
 const cell = await combee.cells.create({ name: "my-app" });
