@@ -291,4 +291,9 @@ export class Cells {
   async delete(id: string): Promise<void> {
     await this.http.request("DELETE", `/v1/databases/${id}`);
   }
+
+  /** 按名删除(删除后同名 ensure 会新建)。 */
+  async deleteByName(name: string): Promise<void> {
+    await this.http.request("DELETE", `/v1/databases/by-name/${encodeURIComponent(name)}`);
+  }
 }
